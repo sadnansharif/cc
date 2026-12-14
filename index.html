@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>ChatCall - WhatsApp Clone</title>
+<meta name="description" content="ChatCall Mobile - WhatsApp Clone">
+<link rel="manifest" href="manifest.json"><meta name="theme-color" content="#111b21">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="data:image/svg+xml,[STRIPPED]">
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:'Segoe UI',system-ui,-apple-system,sans-serif;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overscroll-behavior:none}
+body{background:#111b21;height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden;padding-bottom:env(safe-area-inset-bottom)}
+button{border:0;cursor:pointer;background:none}input{outline:0;border:0}
+.hide{display:none!important}.flex{display:flex!important}
+/* TOP */
+.top{background:#111b21;color:#fff;padding:10px 12px;display:flex;justify-content:space-between;align-items:center;min-height:56px;padding-top:max(10px,env(safe-area-inset-top))}
+.logo{display:flex;gap:8px;align-items:center}.logo-icon{width:34px;height:34px;background:#00a884;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px}
+.logo b{font-size:17px}.logo span{font-size:10px;color:#aebac1;display:block;font-weight:400}
+.pill{background:#2a3942;color:#fff;font-size:11px;padding:5px 8px;border-radius:20px;display:flex;gap:5px;align-items:center;max-width:130px;overflow:hidden;white-space:nowrap}.pill i{width:7px;height:7px;background:#00ff88;border-radius:50%;display:inline-block;flex-shrink:0}
+/* AUTH - Mobile center */
+.auth{flex:1;background:linear-gradient(180deg,#00a884 0%,#00a884 26%,#f0f2f5 26%);display:flex;align-items:center;justify-content:center;padding:16px;overflow:auto}
+.auth-card{background:#fff;width:100%;max-width:380px;border-radius:18px;padding:24px 20px;box-shadow:0 10px 40px #0003;text-align:center}
+.auth-card .ava{width:68px;height:68px;background:#e9edef;border-radius:50%;margin:0 auto 12px;display:flex;align-items:center;justify-content:center;font-size:32px}
+.auth-card h1{font-size:23px}.auth-card p{color:#667781;font-size:13px;margin:6px 0 16px}
+.field{background:#f0f2f5;border-radius:10px;padding:12px 14px;display:flex;gap:10px;align-items:center;margin-bottom:10px}.field input{background:transparent;width:100%;font-size:15px}
+.btn{width:100%;padding:13px;border-radius:30px;font-weight:600;font-size:15px;margin-top:6px}.btn-p{background:#00a884;color:#fff}.btn-o{background:#fff;border:1px solid #ddd;color:#111}
+/* TABS - Mobile sticky */
+.tabs{background:#fff;display:flex;box-shadow:0 1px 3px #0001;position:sticky;top:0;z-index:5}.tabs button{flex:1;padding:13px 4px;font-weight:600;font-size:14px;color:#667781;position:relative}.tabs button.on{color:#008069}.tabs button.on::after{content:'';position:absolute;bottom:0;left:20%;right:20%;height:3px;background:#00a884;border-radius:3px}
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden;background:#fff;min-height:0}
+.wrap{flex:1;display:flex;overflow:hidden;min-height:0}
+.side{width:340px;background:#fff;border-right:1px solid #e9edef;display:flex;flex-direction:column;overflow:hidden;min-height:0}
+.search{background:#f0f2f5;margin:8px 12px;border-radius:8px;padding:9px 12px;display:flex;gap:10px}.search input{background:transparent;width:100%;font-size:14px}
+.connect-box{background:#e7fce3;margin:0 12px 8px;border-radius:12px;padding:10px}.connect-box small{color:#008069;font-weight:600}.connect-row{display:flex;gap:6px;margin-top:6px}.connect-row input{background:#fff;border:1px solid #d1f0cc;border-radius:20px;padding:9px 12px;font-size:13px;flex:1;min-width:0}.connect-row button{background:#00a884;color:#fff;padding:9px 14px;border-radius:20px;font-size:13px;white-space:nowrap}
+.copy-row{display:flex;gap:6px;margin-top:6px}.copy-row button{flex:1;padding:9px 4px;border-radius:20px;font-size:12px;font-weight:600}.copy-row .c1{background:#111b21;color:#fff}.copy-row .c2{background:#fff;border:1px solid #ddd}
+.contact{padding:11px 14px;display:flex;gap:12px;align-items:center;cursor:pointer}.contact:active{background:#f0f2f5}
+.avatar{width:48px;height:48px;border-radius:50%;background:linear-gradient(135deg,#00a884,#008069);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:19px;flex-shrink:0}
+.contact b{font-size:15px;font-weight:500}.contact small{color:#667781;font-size:12px}
+.chat-area{flex:1;display:flex;flex-direction:column;background:#efeae2;min-width:0;min-height:0}
+.chat-head{background:#f0f2f5;padding:8px 10px;display:flex;justify-content:space-between;align-items:center;gap:6px}.chat-head .h-left{display:flex;gap:8px;align-items:center;min-width:0}.chat-head .h-left b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:140px;display:block}
+.chat-msgs{flex:1;overflow:auto;padding:12px 10px;display:flex;flex-direction:column;gap:4px;-webkit-overflow-scrolling:touch}
+.msg{max-width:82%;padding:8px 10px;border-radius:8px;font-size:14px;background:#fff;box-shadow:0 1px 1px #0001;word-break:break-word}.msg.me{align-self:flex-end;background:#d9fdd3}.msg small{display:block;font-size:10px;color:#667781;text-align:right;margin-top:2px}
+.msg.file a{color:#008069;font-weight:600}
+/* VIDEO - Mobile Grid */
+.videos{display:none;background:#111b21;padding:8px;gap:8px;justify-content:center;align-items:center;flex-wrap:wrap;max-height:42vh;overflow:auto}
+.videos .v-wrap{position:relative;width:48%;min-width:130px}.videos video{width:100%;height:150px;background:#222;border-radius:12px;object-fit:cover}.videos .v-name{position:absolute;bottom:6px;left:6px;background:#000a;color:#fff;font-size:11px;padding:3px 8px;border-radius:10px}
+.call-bar{display:none;background:#111b21;color:#fff;padding:10px 8px;justify-content:center;gap:8px;flex-wrap:wrap}.call-bar button{padding:10px 14px;border-radius:20px;color:#fff;font-size:13px;font-weight:600}.call-bar .end{background:#ff3b30}.call-bar .mute{background:#2a3942}
+.input-bar{background:#f0f2f5;padding:8px 8px calc(8px + env(safe-area-inset-bottom));display:flex;gap:6px;align-items:center}.input-bar .pill-input{background:#fff;flex:1;border-radius:24px;padding:11px 12px;display:flex;min-width:0}.input-bar .pill-input input{width:100%;font-size:15px}.send-btn{width:44px;height:44px;background:#00a884;color:#fff;border-radius:50%;font-size:17px;flex-shrink:0}
+.icon-btn{width:40px;height:40px;background:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:17px;box-shadow:0 1px 2px #0001;flex-shrink:0}
+.status-bar{font-size:12px;background:#fff3cd;padding:7px 10px;border-radius:8px;margin:6px 12px;text-align:center}
+.empty{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#667781;text-align:center;padding:20px}
+.qr-modal{position:fixed;inset:0;background:#000a;display:none;align-items:center;justify-content:center;z-index:999;padding:16px}
+.qr-box{background:#fff;width:100%;max-width:320px;border-radius:20px;padding:20px;text-align:center}
+.qr-box #qrImg{width:190px;height:190px;margin:12px auto;background:#fff;padding:8px;border:2px dashed #00a884;border-radius:12px;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.qr-box #qrImg img{width:100%!important;height:100%!important}
+.back-btn{display:none;width:36px;height:36px;background:#fff;border-radius:50%;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+/* ===== MOBILE FIX - 760px er niche ===== */
+@media(max-width:760px){
+  .side{width:100%;border-right:0}
+  .side.hidden-mobile{display:none!important}
+  .chat-area.hidden-mobile{display:none!important}
+  .back-btn{display:flex!important}
+  .logo span{display:none}
+  .pill{max-width:100px}
+  #uName{display:none}
+  .videos{max-height:38vh}
+  .videos .v-wrap{width:100%}
+  .videos video{height:200px}
+  .chat-msgs{padding:10px 8px}
+  .msg{max-width:88%}
+  .top{padding:8px 10px}
+  .auth{padding:12px}
+  .chat-head .h-left b{max-width:110px}
+}
+</style></head>
+<body>
+
+<header class="top"><div class="logo"><div class="logo-icon">💬</div><div><b>ChatCall</b><span>WhatsApp Clone • P2P • Lite</span></div></div><div id="uInfo" class="hide" style="gap:6px;align-items:center"><span id="uName" style="font-size:13px"></span><span class="pill"><i></i><span id="myId"></span></span><button onclick="logout()" style="background:#ff3b30;color:#fff;padding:7px 10px;border-radius:20px;font-size:12px">Logout</button></div></header>
+
+<div id="auth" class="auth"><div class="auth-card"><div class="ava">💬</div><h1>ChatCall</h1><p>Username + Password diye Login koro<br>No Email • No Verification • 100% Free</p><div class="field"><span>👤</span><input id="username" placeholder="Username - ex: rakib" autocomplete="username"></div><div class="field"><span>🔒</span><input id="password" type="password" placeholder="Password - min 6 char" autocomplete="current-password"></div><p id="err" class="hide" style="color:red;font-size:13px"></p><button class="btn btn-p" onclick="login()">Login →</button><button class="btn btn-o" onclick="signup()">Create New Account</button><p style="font-size:11px;color:#999;margin-top:12px">⚡ Mobile Optimized • PWA • ID Stable • No Jitsi</p></div></div>
+
+<div id="main" class="main hide">
+<div class="tabs"><button id="t1" class="on" onclick="tab('one')">👤 &nbsp;1-to-1</button><button id="t2" onclick="tab('group')">👥 &nbsp;Group Call</button></div>
+
+<!-- 1-TO-1 -->
+<div id="pOne" class="wrap">
+<div id="sideOne" class="side"><div class="search"><span>🔍</span><input placeholder="Search..." oninput="filterContacts(this.value)"></div>
+<div class="connect-box"><small>🔗 Friend er sathe Connect</small><div class="connect-row"><input id="fid" placeholder="Friend er ID"><button onclick="connectF()">Join</button></div><div class="copy-row"><button class="c1" onclick="copyMyId()">📋 Copy</button><button class="c2" onclick="shareMyId()">↗️ Share</button></div><div class="copy-row"><button class="c1" style="background:#00a884" onclick="showMyQR()">📷 Amar ID er QR</button></div><div id="peerStatus" class="status-bar">⏳ Connecting...</div></div>
+<div id="list" style="flex:1;overflow:auto"><div style="padding:20px;text-align:center;color:#999;font-size:13px">Kono friend nai<br>Upore Friend er ID diye Join dao</div></div></div>
+<div id="chatOne" class="chat-area hidden-mobile"><div class="chat-head"><div class="h-left"><button class="back-btn" onclick="backToList('one')">←</button><div class="avatar" id="chatAvatar">?</div><div><b id="cw">Chat Select Koro</b><div style="font-size:12px;color:#00a884">● Private • Encrypted • P2P</div></div></div><div style="display:flex;gap:6px"><button class="icon-btn" onclick="call(false)">📞</button><button class="icon-btn" onclick="call(true)">📹</button><button class="icon-btn" onclick="testMic()">🎤</button></div></div>
+<div id="vArea" class="videos"></div><div id="callBar" class="call-bar"><button class="mute" id="muteBtn" onclick="toggleMute()">🎤 Mute</button><button class="mute" id="camBtn" onclick="toggleCam()">📹 Camera Off</button><button class="end" onclick="endCall()">End ❌</button></div>
+<div id="msgs" class="chat-msgs"><div class="empty"><div style="font-size:50px">💬</div><b>ChatCall 1-to-1</b><p style="font-size:13px;margin-top:6px">Friend er ID diye Connect koro<br>Tarpor Chat / Voice / Video / File<br><br><b>ID kokhono change hobe na</b></p></div></div>
+<div class="input-bar"><label class="icon-btn" style="cursor:pointer">📎<input type="file" class="hide" onchange="sendF(this.files[0])"></label><div class="pill-input"><input id="mi" placeholder="Message" onkeypress="if(event.key==='Enter')sendM()"></div><button class="send-btn" onclick="sendM()">➤</button></div></div></div>
+
+<!-- GROUP -->
+<div id="pGroup" class="wrap hide">
+<div id="sideGroup" class="side"><div style="padding:12px"><b style="font-size:15px">👥 WhatsApp Style Group</b><p style="font-size:12px;color:#667781;margin:4px 0 8px">Group Call + Group Chat • P2P • No Jitsi</p>
+<div style="background:#e7fce3;border-radius:12px;padding:10px"><small style="color:#008069;font-weight:600">1. Group Room Banaw</small><div class="connect-row"><input id="room" placeholder="Room ID - ex: bondhu-123"><button onclick="createGroup()">Create</button></div><div class="copy-row"><button class="c1" style="background:#7b1fa2" onclick="showRoomQR()">📷 Room QR</button><button class="c2" onclick="shareRoom()">🔗 Copy Link</button></div></div>
+<div style="background:#fff3cd;border-radius:12px;padding:10px;margin-top:8px"><small style="font-weight:600">2. Member Add Koro</small><div class="connect-row"><input id="gMemberId" placeholder="Member er ID..."><button onclick="addGroupMember()">+ Add</button></div><p style="font-size:11px;color:#666;margin-top:5px">Prottek member er ID diye Add koro.</p></div>
+<div style="margin-top:8px"><b style="font-size:13px">Members (<span id="gCount">0</span>)</b><div id="gMembers" style="margin-top:6px;font-size:13px;color:#666">Ekhono member nai</div></div>
+<div class="status-bar" id="gStatus">Group Ready - Member Add koro</div>
+<button class="btn btn-p" style="margin-top:6px" onclick="openGroupChat()">💬 Group Chat / Call Kholo →</button>
+</div></div>
+<div id="chatGroup" class="chat-area hidden-mobile"><div class="chat-head"><div class="h-left"><button class="back-btn" onclick="backToList('group')">←</button><div class="avatar" style="background:linear-gradient(135deg,#7b1fa2,#4a148c)">👥</div><div><b id="roomTitle">Group Call</b><div style="font-size:12px;color:#00a884" id="roomShow">● WhatsApp Style • P2P</div></div></div><div style="display:flex;gap:6px"><button class="icon-btn" onclick="startGroupCall(false)">📞</button><button class="icon-btn" onclick="startGroupCall(true)">📹</button></div></div>
+<div id="gVArea" class="videos"></div><div id="gCallBar" class="call-bar"><span id="gCallInfo" style="font-size:13px">Group Call...</span><button class="mute" id="gMuteBtn" onclick="toggleGroupMute()">🎤 Mute</button><button class="mute" onclick="toggleGroupCam()">📹 Camera</button><button class="end" onclick="endGroupCall()">End ❌</button></div>
+<div style="background:#111b21;color:#fff;padding:8px 12px;font-size:12px;text-align:center">Group Video - Uporer 📹 chaple sobar video asbe • WhatsApp Grid</div>
+<div id="gmsgs" class="chat-msgs" style="max-height:240px"></div>
+<div class="input-bar"><input id="gm" placeholder="Group e message..." style="background:#fff;flex:1;border-radius:24px;padding:11px 14px" onkeypress="if(event.key==='Enter')sendG()"><button class="send-btn" onclick="sendG()">➤</button></div></div></div>
+</div>
+
+<!-- QR MODAL -->
+<div id="qrModal" class="qr-modal" onclick="if(event.target.id==='qrModal')closeQR()"><div class="qr-box"><div style="font-size:34px">📷</div><h3 id="qrTitle">Amar ID QR</h3><p id="qrSub" style="font-size:12px;color:#667781">Friend Camera diye scan korlei pabe</p><div id="qrImg"></div><p id="qrText" style="font-size:13px;font-weight:600;background:#f0f2f5;padding:8px;border-radius:10px;word-break:break-all"></p><div style="display:flex;gap:8px;margin-top:12px"><button onclick="closeQR()" style="flex:1;padding:11px;border-radius:20px;background:#f0f2f5;font-weight:600">Close</button><button onclick="copyQRText()" style="flex:1;padding:11px;border-radius:20px;background:#00a884;color:#fff;font-weight:600">📋 Copy</button></div></div></div>
+
+<script>
+async function hash(p){let b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(p));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+function err(m){let e=document.getElementById('err');e.innerText=m;e.classList.remove('hide')}
+async function signup(){let u=username.value.trim().toLowerCase(),p=password.value;if(u.length<3)return err("Username min 3 char");if(p.length<6)return err("Password min 6 char");let us=JSON.parse(localStorage.getItem('cc_u')||'{}');if(us[u])return err("Ei username age neya");us[u]=await hash(p);localStorage.setItem('cc_u',JSON.stringify(us));localStorage.setItem('cc_s',u);start(u)}
+async function login(){let u=username.value.trim().toLowerCase(),p=password.value,us=JSON.parse(localStorage.getItem('cc_u')||'{}');if(us[u]!==await hash(p))return err("Username / Password vul!");localStorage.setItem('cc_s',u);start(u)}
+function logout(){localStorage.removeItem('cc_s');location.reload()}
+function getStableId(u){let k='chatcall_id_'+u;let s=localStorage.getItem(k);if(s) return s;let clean=u.replace(/[^a-z0-9]/g,'').toLowerCase()||'user';let n=clean+'_'+Math.floor(100+Math.random()*900);localStorage.setItem(k,n);return n}
+function isMobile(){return window.innerWidth<=760}
+function openChatOne(){if(!isMobile())return;document.getElementById('sideOne').classList.add('hidden-mobile');document.getElementById('chatOne').classList.remove('hidden-mobile')}
+function backToList(which){if(!isMobile())return;if(which==='one'){document.getElementById('sideOne').classList.remove('hidden-mobile');document.getElementById('chatOne').classList.add('hidden-mobile')}else{document.getElementById('sideGroup').classList.remove('hidden-mobile');document.getElementById('chatGroup').classList.add('hidden-mobile')}}
+function openGroupChat(){if(!groupRoom)return alert("Age Room Create koro");if(!isMobile())return;document.getElementById('sideGroup').classList.add('hidden-mobile');document.getElementById('chatGroup').classList.remove('hidden-mobile')}
+
+let me="",myId="",peer=null,conn=null,curCall=null,peerReady=false,localStream=null,contacts=[];
+let groupRoom="",groupMembers=[],groupConns={},groupCalls={},groupStream=null,isMuted=false,isCamOff=false,gMuted=false;
+function start(u){
+me=u;myId=getStableId(u);
+auth.classList.add('hide');main.classList.remove('hide');main.classList.add('flex');
+uInfo.classList.remove('hide');uInfo.classList.add('flex');uName.innerText="@"+u;document.getElementById('myId').innerText=myId;
+if(isMobile()){document.getElementById('chatOne').classList.add('hidden-mobile');document.getElementById('chatGroup').classList.add('hidden-mobile')}
+peer=new Peer(myId,{debug:1,config:{iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'},{urls:'turn:openrelay.metered.ca:80',username:'openrelayproject',credential:'openrelayproject'}]}});
+peer.on('open',id=>{peerReady=true;let s=document.getElementById('peerStatus');s.innerText="✅ Ready! ID: "+id;s.style.background="#d9fdd3"});
+peer.on('error',e=>{let s=document.getElementById('peerStatus');s.innerText="❌ Error: "+e.type+" - Reload dao"});
+peer.on('connection',c=>{if(c.metadata&&c.metadata.group){groupConns[c.peer]=c;setupGroupConn(c);return}conn=c;setup();cw.innerText=c.peer;document.getElementById('chatAvatar').innerText=c.peer[0].toUpperCase();addContact(c.peer);msg("✅ Friend Connected!",0);openChatOne()});
+peer.on('call',async c=>{let isGroup=c.metadata&&c.metadata.group;try{let s=await getMedia(true);if(isGroup){gVArea.style.display='flex';gCallBar.style.display='flex';addVideoToGrid('gVArea','me',s,'You');c.answer(s);c.on('stream',st=>addVideoToGrid('gVArea',c.peer,st,c.peer));c.on('close',()=>removeVideo('gVArea',c.peer));groupCalls[c.peer]=c;gCallInfo.innerText="Group Call - "+(Object.keys(groupCalls).length+1)+" jon";openGroupChat()}else{vArea.style.display='flex';callBar.style.display='flex';addVideoToGrid('vArea','me',s,'You');c.answer(s);c.on('stream',st=>addVideoToGrid('vArea',c.peer,st,c.peer));c.on('close',()=>{vArea.style.display='none';callBar.style.display='none'});curCall=c;openChatOne()}}catch(e){alert("Mic/Came
